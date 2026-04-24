@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form 4 - Landlord's Notice</title>
+<style>
+  :root {
+    --navy: #0d2340;
+    --orange: #e8640c;
+    --orange-light: #f97316;
+    --light-bg: #f5f8ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Arial', sans-serif; font-size: 12.5px; color: #111; background: #e2e8f0; }
+
+  .print-btn {
+    display: flex; align-items: center; gap: 8px;
+    margin: 16px auto; padding: 11px 32px;
+    background: var(--navy); color: #fff; border: none; border-radius: 6px;
+    font-size: 14px; cursor: pointer; font-weight: bold; width: fit-content;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: var(--orange); }
+
+  /* ── PAGE ── */
+  .page {
+    background: #fff;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 24px;
+    border: 1px solid #c8d0e0;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+    display: flex; flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: var(--navy);
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    min-height: 80px;
+    position: relative;
+  }
+  .header-logo-box {
+    background: #fff;
+    min-width: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    position: relative;
+    clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+    cursor: pointer;
+  }
+  .header-logo-box img#logo-img {
+    max-height: 56px; max-width: 110px; object-fit: contain; display: block;
+  }
+  .logo-upload-hint {
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; color: #888; white-space: nowrap; pointer-events: none;
+  }
+  #logo-input { display: none; }
+
+  .header-middle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 16px;
+  }
+  .header-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 0.3px;
+  }
+  .header-subtitle {
+    color: #b0c4de;
+    font-size: 10.5px;
+    margin-top: 3px;
+  }
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 10px 18px 10px 10px;
+    color: #fff;
+    font-size: 10.5px;
+    line-height: 1.7;
+    text-align: right;
+    min-width: 195px;
+  }
+  .header-right strong { font-size: 11.5px; color: var(--orange-light); }
+
+  /* orange accent bar */
+  .accent-bar {
+    height: 5px;
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+  }
+
+  /* ── CONTENT ── */
+  .page-content { padding: 14px 18mm 10px; flex: 1; }
+
+  .form-title {
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: bold;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .form-sub {
+    text-align: center;
+    font-size: 10.5px;
+    color: #555;
+    margin-bottom: 6px;
+  }
+  .form-note {
+    background: #fff8f0;
+    border-left: 4px solid var(--orange);
+    padding: 6px 10px;
+    font-size: 11px;
+    font-style: italic;
+    margin: 8px 0;
+    color: #444;
+  }
+
+  /* editable fields */
+  .field {
+    background: #fff9c4;
+    border: 1px solid #e0c84a;
+    border-radius: 3px;
+    padding: 2px 6px;
+    min-width: 80px;
+    display: inline-block;
+    font-size: 12.5px;
+    color: #000;
+    transition: background 0.15s;
+  }
+  .field:focus { outline: 2px solid var(--orange); background: #fffde7; }
+  .field-wide { min-width: 210px; }
+  .field-med { min-width: 140px; }
+
+  /* info table */
+  table.info-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  table.info-table td { padding: 6px 9px; border: 1px solid #c5cfe0; vertical-align: top; font-size: 12.5px; }
+  table.info-table tr:nth-child(odd) td { background: var(--light-bg); }
+  table.info-table td:first-child { width: 70px; font-weight: bold; color: var(--navy); }
+  table.info-table td:last-child { color: #888; font-style: italic; font-size: 10.5px; width: 155px; }
+
+  /* charges table */
+  table.charges { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  table.charges th { background: var(--navy); color: #fff; padding: 6px 8px; font-size: 11.5px; text-align: left; }
+  table.charges td { border: 1px solid #c5cfe0; padding: 5px 8px; font-size: 12px; }
+  table.charges tr:nth-child(even) td { background: var(--light-bg); }
+  table.charges td input {
+    border: none; background: #fff9c4; width: 90px; font-size: 12px; padding: 2px 4px;
+    border-bottom: 1px solid #e0c84a;
+  }
+  table.charges td input:focus { outline: 1px solid var(--orange); }
+
+  .section { margin: 9px 0; line-height: 1.6; }
+  .section-num { color: var(--navy); font-weight: bold; margin-right: 6px; }
+  hr { border: none; border-top: 1px solid #dde3ee; margin: 12px 0; }
+
+  /* sign box */
+  .sign-box {
+    background: var(--light-bg);
+    border: 1px solid #c5cfe0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 12px;
+  }
+
+  /* notes */
+  .notes-section h3 {
+    font-size: 12.5px; font-weight: bold; color: var(--navy);
+    margin: 10px 0 4px;
+    border-left: 4px solid var(--orange);
+    padding-left: 8px;
+  }
+  .notes-section ul { margin-left: 18px; margin-bottom: 6px; }
+  .notes-section ul li { margin-bottom: 5px; line-height: 1.55; }
+
+  /* ── FOOTER ── */
+  .page-footer {
+    background: var(--navy);
+    padding: 10px 18mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+  }
+  .page-footer span { color: #b0c4de; font-size: 10px; }
+  .page-footer a { color: var(--orange-light); text-decoration: none; font-size: 10px; }
+  .footer-accent {
+    height: 4px;
+    background: linear-gradient(90deg, var(--orange-light), var(--orange));
+  }
+
+  @media print {
+    body { background: #fff; }
+    .print-btn { display: none; }
+    .page { margin: 0; border: none; width: 100%; box-shadow: none; page-break-after: always; }
+    .page:last-of-type { page-break-after: auto; }
+    .field { background: none !important; border: none !important; border-bottom: 1px solid #000 !important; border-radius: 0; }
+    table.charges td input { background: none !important; }
+    .page-header, .page-footer, .accent-bar, .footer-accent { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header-logo-box { clip-path: none; }
+    .logo-upload-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ &nbsp;Print / Save as PDF</button>
+
+<!-- hidden file input -->
+<input type="file" id="logo-input" accept="image/*" onchange="uploadLogo(event)">
+
+<script>
+  function uploadLogo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      document.querySelectorAll('.logo-img').forEach(img => {
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      });
+      document.querySelectorAll('.logo-placeholder').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.logo-upload-hint').forEach(el => el.textContent = 'Click to change');
+    };
+    reader.readAsDataURL(file);
+  }
+  function triggerUpload() { document.getElementById('logo-input').click(); }
+</script>
+
+<!-- ═══════ PAGE 1 ═══════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="header-logo-box" onclick="triggerUpload()" title="Click to upload logo">
+      <img class="logo-img" src="" alt="" style="display:none; max-height:56px; max-width:110px;">
+      <div class="logo-placeholder" style="text-align:center;">
+        <div style="font-size:26px;">🏢</div>
+        <div style="font-size:9px;color:#aaa;margin-top:2px;">Click to<br>upload logo</div>
+      </div>
+      <span class="logo-upload-hint">Click to upload</span>
+    </div>
+    <div class="header-middle">
+      <div class="header-title">FORM 4</div>
+      <div class="header-subtitle">Landlord's Notice — Assured Periodic Tenancy &nbsp;|&nbsp; England</div>
+    </div>
+    <div class="header-right">
+      <strong>Ezytrac Property Management Ltd</strong>
+      3a Birchwood Centre, Jasmine Road<br>
+      Birchwood, LN6 0QB<br>
+      +442071508844 &nbsp;|&nbsp; www.ezytrac.uk
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+
+  <div class="page-content">
+    <p class="form-title">Landlord's Notice Proposing A New Rent Under an Assured Periodic Tenancy of Premises Situated in England.</p>
+    <p class="form-sub">Housing Act 1988 section 13(2), as amended by the Regulatory Reform (Assured Periodic Tenancies) (Rent Increases) Order 2003</p>
+    <div class="form-note">The notes on page 2 give guidance to both landlords and tenants about this notice.</div>
+
+    <table class="info-table">
+      <tr>
+        <td>To:</td>
+        <td><span class="field field-wide" contenteditable="true" spellcheck="false">Frank Moore</span></td>
+        <td>[Tenant(s)]</td>
+      </tr>
+      <tr>
+        <td>of:</td>
+        <td><span class="field field-wide" contenteditable="true" spellcheck="false">Flat 12, 41 Devons, London, E3 3BF</span></td>
+        <td>[Address of premises subject to tenancy]</td>
+      </tr>
+      <tr>
+        <td>From:</td>
+        <td style="line-height:1.7;">Ezytrac Property Management Ltd<br>3a Birchwood Centre, Jasmine Road<br>Birchwood, LN6 0QB<br>+442071508844</td>
+        <td>[Landlord's Agent]<br>[Address for correspondence]<br>[Contact telephone number]</td>
+      </tr>
+    </table>
+
+    <div class="section"><span class="section-num">1</span><strong>This notice affects the amount of rent you pay.</strong> Please read it carefully.</div>
+
+    <div class="section"><span class="section-num">2</span>The landlord is proposing a new rent of <strong>GBP <span class="field" contenteditable="true" spellcheck="false">890</span> per <span class="field" contenteditable="true" spellcheck="false">month</span></strong>, in place of the existing one of GBP <span class="field" contenteditable="true" spellcheck="false">850</span> per month.</div>
+
+    <div class="section">
+      <span class="section-num">3</span>The first rent increase date after 11th February 2003 is <span class="field" contenteditable="true" spellcheck="false">20/12/2025</span>
+      <div style="font-size:10.5px;color:#666;margin-top:2px;margin-left:18px;font-style:italic;">(see note 11 over the page)</div>
+    </div>
+
+    <div class="section">
+      <span class="section-num">4</span>The starting date for the new rent will be <span class="field" contenteditable="true" spellcheck="false">20/12/2025</span>
+      <div style="font-size:10.5px;color:#666;margin-top:2px;margin-left:18px;font-style:italic;">(see notes 14 to 18 over the page)</div>
+    </div>
+
+    <div class="section">
+      <span class="section-num">5</span>Certain charges may be included and separately identified in your rent. (See note 12 over the page.) The amounts of the charges (if any) are:
+      <table class="charges" style="margin-top:7px;">
+        <thead>
+          <tr>
+            <th>Charges</th>
+            <th>In the existing rent</th>
+            <th>In the proposed new rent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Council tax</td><td>£ <input type="text" placeholder="nil"></td><td>£ <input type="text" placeholder="nil"></td></tr>
+          <tr><td>Water charges</td><td>£ <input type="text" placeholder="nil"></td><td>£ <input type="text" placeholder="nil"></td></tr>
+          <tr><td>Fixed service charges</td><td>£ <input type="text" placeholder="nil"></td><td>£ <input type="text" placeholder="nil"></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:10px;color:#888;margin-top:3px;font-style:italic;">Enter "nil" if appropriate.</div>
+    </div>
+
+    <div class="section"><span class="section-num">6</span>If you accept the proposed new rent, you should make arrangements to pay it. If you do not accept it, there are steps you should take before the starting date in paragraph 4 above. <strong>Please see the notes over the page for what to do next.</strong></div>
+
+    <div class="sign-box">
+      <table style="width:100%;border:none;">
+        <tr>
+          <td style="border:none;width:50%;padding:4px 8px;">
+            <span style="color:#555;font-size:11px;">Signed</span><br>
+            <span class="field field-med" contenteditable="true" spellcheck="false">Ethan Abella</span>
+            <div style="font-size:10px;color:#888;font-style:italic;margin-top:2px;">(see note 13 over the page)</div>
+          </td>
+          <td style="border:none;width:50%;padding:4px 8px;">
+            <span style="color:#555;font-size:11px;">Date</span><br>
+            <span class="field" contenteditable="true" spellcheck="false">19 Nov 2025</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-accent"></div>
+  <div class="page-footer">
+    <span>Ezytrac Property Management Ltd &nbsp;|&nbsp; 3a Birchwood Centre, Jasmine Road, Birchwood LN6 0QB</span>
+    <a href="https://www.ezytrac.uk">www.ezytrac.uk</a>
+  </div>
+</div>
+
+<!-- ═══════ PAGE 2 (Notes) ═══════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="header-logo-box" onclick="triggerUpload()" title="Click to upload logo">
+      <img class="logo-img" src="" alt="" style="display:none; max-height:56px; max-width:110px;">
+      <div class="logo-placeholder" style="text-align:center;">
+        <div style="font-size:26px;">🏢</div>
+        <div style="font-size:9px;color:#aaa;margin-top:2px;">Click to<br>upload logo</div>
+      </div>
+      <span class="logo-upload-hint">Click to upload</span>
+    </div>
+    <div class="header-middle">
+      <div class="header-title">FORM 4 — Guidance Notes</div>
+      <div class="header-subtitle">Landlord's Notice — Assured Periodic Tenancy &nbsp;|&nbsp; England</div>
+    </div>
+    <div class="header-right">
+      <strong>Ezytrac Property Management Ltd</strong>
+      3a Birchwood Centre, Jasmine Road<br>
+      Birchwood, LN6 0QB<br>
+      +442071508844 &nbsp;|&nbsp; www.ezytrac.uk
+    </div>
+  </div>
+  <div class="accent-bar"></div>
+
+  <div class="page-content">
+    <div class="notes-section">
+      <p style="text-align:center;font-weight:bold;font-size:13px;color:var(--navy);margin-bottom:10px;">Please read these notes carefully.</p>
+
+      <h3>Guidance Notes for Tenants</h3>
+      <p style="font-weight:bold;font-style:italic;margin-bottom:4px;font-size:11.5px;">What you must do now</p>
+      <ul>
+        <li>This notice proposes that you should pay a new rent from the date in paragraph 4 of the notice. <strong>If you are in any doubt or need advice, you should immediately either discuss it with your landlord or take it to a citizens' advice bureau, a housing advice centre, a law centre or a solicitor.</strong></li>
+        <li>If you accept the proposed new rent, please make arrangements to pay it. If you pay by standing order, inform your bank the amount has changed. Also notify your Housing Benefit office or DWP if claiming Universal Credit. Further advice: <strong>http://www.gov.uk</strong>.</li>
+        <li>If you do <strong>not</strong> accept the proposed new rent, you can refer this notice to the tribunal. <strong>You must do this before the starting date in paragraph 4.</strong> Notify your landlord that you are doing so.</li>
+        <li>To refer to the tribunal, use form <em>Application referring a notice proposing a new rent under an Assured Periodic Tenancy or Agricultural Occupancy to a Tribunal (form 6)</em>, obtainable from the tribunal or a legal stationer.</li>
+        <li>The tribunal will decide the maximum rent. It may set a rent higher, lower, or the same as that proposed.</li>
+        <li>In these notes, "tribunal" means the First-tier Tribunal or the Upper Tribunal.</li>
+      </ul>
+
+      <h3>Guidance Notes for Landlords</h3>
+      <ul>
+        <li>This notice should be used when proposing a new rent under an <strong>assured periodic tenancy (including an assured shorthold periodic tenancy) of premises situated in England</strong>.</li>
+        <li>Do not use this notice if the tenancy agreement contains a term allowing rent increases, or there is some other basis for raising the rent. Seek legal advice if in doubt.</li>
+        <li>You need a different form if seeking to adjust rent solely because of a proposed change of terms under section 6(2) of the Housing Act 1988.</li>
+        <li>Insert in paragraph 3 the first date after 11th February 2003 on which rent was increased under this statutory notice procedure (unless the tenancy is new or an exception applies).</li>
+        <li>In the charges table, enter "nil" or the relevant amount. Do <strong>not</strong> include any variable service charge within the meaning of section 18 of the Landlord and Tenant Act 1985.</li>
+        <li>You or your agent must sign and date this notice. If there are joint landlords, each must sign unless one signs on behalf of the rest with their agreement.</li>
+      </ul>
+
+      <h3>When the Proposed New Rent Can Start</h3>
+      <ul>
+        <li><strong>First requirement (all cases):</strong> Minimum notice period — one month for monthly/lesser tenancy; six months for yearly tenancy; otherwise a period equal to the tenancy length.</li>
+        <li><strong>Second requirement (most cases):</strong> Starting date must not be earlier than 52 weeks after the last rent increase under this procedure, or the tenancy start date if new.</li>
+        <li><strong>Exceptions to second requirement:</strong> Where the tenancy followed a fixed-term tenancy that has expired, or where it came into existence on the death of a previous regulated tenant under the Rent Act 1977.</li>
+        <li><strong>Third requirement (all cases):</strong> The proposed new rent must start at the beginning of a period of the tenancy (e.g. the same day of the month or week as the tenancy started).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-accent"></div>
+  <div class="page-footer">
+    <span>Ezytrac Property Management Ltd &nbsp;|&nbsp; 3a Birchwood Centre, Jasmine Road, Birchwood LN6 0QB</span>
+    <a href="https://www.ezytrac.uk">www.ezytrac.uk</a>
+  </div>
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨️ &nbsp;Print / Save as PDF</button>
+
+</body>
+</html>
